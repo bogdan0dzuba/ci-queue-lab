@@ -82,10 +82,13 @@ Run `node calls.test.mjs` to compare both modes.
 Run `node image.mjs` in a clean working directory with Node 26.15.1 and
 the locked dependencies. It builds an empty PGlite 0.5.8 database in memory,
 compresses its data directory with Brotli and checks twelve independent
-restores. The cluster uses a fixed UTC+03:00 offset (`Etc/GMT-3`) for both time zones.
+restores. By default both time zones use UTC+03:00 (`Etc/GMT-3`). Run
+`node image.mjs 0` for UTC (`Etc/GMT0`). The corresponding CI artifacts are
+`empty-pglite` and `empty-pglite-utc`. Each has its own isolated runner.
 Use a cold start when that differs from your environment. The CI artifact
 contains `empty.tar.br` and the PostgreSQL notice and expires after one day.
-Builds are not byte-reproducible. Check the exact run, version, lengths and
+Image bytes vary per build. Require every job of the reviewed run to pass,
+including the other image build. Verify the commit, version, lengths and
 both SHA-256 digests before using a trusted image in an isolated test.
 Never load arbitrary archives. Do not use for durable databases or tests
 that need distinct cluster identities, real initialization or credentials.
@@ -112,3 +115,25 @@ finishes of unfinished jobs. Report the count of jobs still waiting separately.
 Exclude those waits from summary and disclose the resulting bias.
 Compare similar job classes and load levels. The nearest-rank percentiles and
 sum describe individual waits. They do not measure elapsed time saved.
+
+## Compare PostgreSQL clients
+
+Run `node reference.mjs` on Node 26.15.1 with the locked dependencies.
+Five independent, in-memory PGlite instances exercise a synthetic queue.
+They check type decoding, large result streams, schema changes, rollback
+and notifications. CI keeps `reference.json.br` in `protocol-reference`
+for one day. It contains typed observations of query results in UTC.
+
+For a compatible client run each function in `probes.ts` in a separate
+empty database. Compare `observe(result)` with the corresponding entry in
+`answers`. The representation tracks enumerable fields in order, distinguishes
+undefined from missing entries and records built-in codecs by identity.
+It is specific to the locked engine and these example queries.
+
+Use only reviewed runs. Check the workflow commit, all jobs, runtime, engine
+integrity, probe source, lengths and digests before reading the bounded JSON.
+For different inputs generate fresh reference answers locally.
+
+Pushes to main run the simulator and compiler, form labels, database isolation,
+two image builds and the reference generator independently. No runner consumes
+another runner's artifacts.

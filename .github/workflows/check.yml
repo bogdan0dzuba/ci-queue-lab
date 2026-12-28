@@ -4,8 +4,11 @@ on:
     branches: [main]
 permissions:
   contents: read
+defaults:
+  run:
+    shell: bash
 jobs:
-  verify:
+  simulator:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -13,37 +16,112 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 1
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '26.15.1'
+          package-manager-cache: false
+      - name: Install pinned dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Unit tests and CLI
         run: |
           python3 -B -m unittest -v
           python3 -B queue_lab.py example.json --workers 2
       - name: Exhaustive comparison
         run: python3 -B compare.py 6
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        with:
-          node-version: '26.15.1'
-          package-manager-cache: false
       - name: CSV export
         run: |
           node --test csv.test.mjs
           python3 -B queue_lab.py example.json --workers 2 | node export.mjs
-      - name: Install pinned dependencies
-        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Build TypeScript modules and verify queue pressure
         run: |
           node_modules/.bin/tsc -p tsconfig.json
           node waits.test.mjs
-      - name: Check label snapshots
-        run: node labels.test.mjs
-      - name: Check database isolation
-        run: node empty.test.mjs
       - name: Compare direct call detection
         run: node calls.test.mjs
-      - name: Build and verify pristine PGlite image
-        run: node image.mjs
+  labels:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '26.15.1'
+          package-manager-cache: false
+      - name: Install pinned dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check label snapshots
+        run: node labels.test.mjs
+  isolation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '26.15.1'
+          package-manager-cache: false
+      - name: Install pinned dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check database isolation
+        run: node empty.test.mjs
+  reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '26.15.1'
+          package-manager-cache: false
+      - name: Install pinned dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Capture and verify protocol answers
+        run: node reference.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: empty-pglite
+          name: protocol-reference
+          path: reference.json.br
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - offset: '0'
+            artifact: empty-pglite-utc
+          - offset: '3'
+            artifact: empty-pglite
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '26.15.1'
+          package-manager-cache: false
+      - name: Install pinned dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build and verify pristine PGlite image
+        env:
+          OFFSET: ${{ matrix.offset }}
+        run: node image.mjs "$OFFSET"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.artifact }}
           path: |
             empty.tar.br
             POSTGRES-COPYRIGHT
