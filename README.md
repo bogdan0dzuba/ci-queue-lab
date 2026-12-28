@@ -25,6 +25,13 @@ finish. `total_wait` sums those delays across jobs and can exceed wall time.
 `elapsed` measures time to the last finish. Invalid graphs exit with an error.
 Keep private inputs local.
 
+Export a schedule as semicolon-separated CSV with Node.js 26.15.1.
+
+```sh
+python3 queue_lab.py example.json --workers 2 | node export.mjs
+```
+
+
 ## Verification
 
 Run from the repository root.
