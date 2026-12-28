@@ -27,10 +27,14 @@ jobs:
         run: |
           node --test csv.test.mjs
           python3 -B queue_lab.py example.json --workers 2 | node export.mjs
-      - name: Check label snapshots
+      - name: Install pinned dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build TypeScript modules and verify queue pressure
         run: |
-          npm ci --ignore-scripts --no-audit --no-fund
-          node labels.test.mjs
+          node_modules/.bin/tsc -p tsconfig.json
+          node waits.test.mjs
+      - name: Check label snapshots
+        run: node labels.test.mjs
       - name: Check database isolation
         run: node empty.test.mjs
       - name: Compare direct call detection

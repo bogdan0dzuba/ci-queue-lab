@@ -89,3 +89,26 @@ Builds are not byte-reproducible. Check the exact run, version, lengths and
 both SHA-256 digests before using a trusted image in an isolated test.
 Never load arbitrary archives. Do not use for durable databases or tests
 that need distinct cluster identities, real initialization or credentials.
+
+## Compare waits at similar load
+
+Run `npm ci --ignore-scripts`, `node_modules/.bin/tsc -p tsconfig.json` and
+`node waits.test.mjs` with Node 26. The build checks all TypeScript modules.
+The test compares a sorted sweep against direct pair counting on synthetic queues.
+
+```js
+import { pressure, summary } from './dist/waits.js';
+const jobs = [[0, 0, 6], [1, 6, 8], [2, 8, 9]];
+console.log(pressure(jobs)); // [[0, 0], [1, 0], [1, 1]]
+console.log(summary(jobs.map(([arrival, start]) => start - arrival)));
+```
+
+Use one time unit per queue. Each triple gives arrival, start and finish.
+Each result gives running and pending counts among earlier arrivals.
+Jobs arriving together see the same load. A finish at arrival frees capacity.
+Include jobs queued or running at the start of the observation window.
+For pressure only, use a time after the last event for unknown starts and
+finishes of unfinished jobs. Report the count of jobs still waiting separately.
+Exclude those waits from summary and disclose the resulting bias.
+Compare similar job classes and load levels. The nearest-rank percentiles and
+sum describe individual waits. They do not measure elapsed time saved.
