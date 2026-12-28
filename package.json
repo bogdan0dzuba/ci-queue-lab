@@ -2,5 +2,8 @@
   "name": "ci-queue-lab",
   "private": true,
   "type": "module",
-  "devDependencies": { "jsdom": "26.1.0" }
+  "devDependencies": {
+    "@electric-sql/pglite": "0.5.8",
+    "jsdom": "26.1.0"
+  }
 }

@@ -58,3 +58,12 @@ the DOM globals in an isolated test process. It replaces control labels
 with a snapshot for immediate reads. Do not retain it as a live NodeList.
 Run `npm ci --ignore-scripts` and `node labels.test.mjs` to compare with
 the native getters on synthetic queue forms.
+
+## Empty PostgreSQL databases for sequential CI tests
+
+With Node 26.15.1 and PGlite 0.5.8, call `const fresh = emptyDatabases()`
+from `empty.ts` once per test file. Await `fresh()` for each case and close
+the returned database afterwards. Only the empty image is reused in memory.
+Use separate cold starts for tests of initialization or unique cluster IDs.
+Run `node empty.test.mjs` to compare ten cold starts with ten isolated
+databases. Timing is informational.
