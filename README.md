@@ -67,3 +67,12 @@ the returned database afterwards. Only the empty image is reused in memory.
 Use separate cold starts for tests of initialization or unique cluster IDs.
 Run `node empty.test.mjs` to compare ten cold starts with ten isolated
 databases. Timing is informational.
+
+## Find direct calls in CI scripts
+
+Use `hasNamedCall('script.ts', source, 'queue', 'push', true)` to check for
+direct calls, including optional chaining. The fast mode avoids parsing files
+missing either name unless Unicode escapes could hide one. Omit the final
+argument for a full parse. HTML support only scans simple inline script
+bodies. This syntax check does not resolve aliases or computed properties.
+Run `node calls.test.mjs` to compare both modes.

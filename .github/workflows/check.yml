@@ -33,3 +33,5 @@ jobs:
           node labels.test.mjs
       - name: Check database isolation
         run: node empty.test.mjs
+      - name: Compare direct call detection
+        run: node calls.test.mjs
