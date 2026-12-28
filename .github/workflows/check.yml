@@ -27,3 +27,7 @@ jobs:
         run: |
           node --test csv.test.mjs
           python3 -B queue_lab.py example.json --workers 2 | node export.mjs
+      - name: Check label snapshots
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node labels.test.mjs

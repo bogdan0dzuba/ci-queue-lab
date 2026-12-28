@@ -50,3 +50,11 @@ times, individual and aggregate waits and elapsed time.
 ## License
 
 MIT
+
+## DOM test helper
+
+For large form tests on jsdom 26.1.0, import `labels.ts` after installing
+the DOM globals in an isolated test process. It replaces control labels
+with a snapshot for immediate reads. Do not retain it as a live NodeList.
+Run `npm ci --ignore-scripts` and `node labels.test.mjs` to compare with
+the native getters on synthetic queue forms.
