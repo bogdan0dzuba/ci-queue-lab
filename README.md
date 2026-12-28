@@ -76,3 +76,14 @@ missing either name unless Unicode escapes could hide one. Omit the final
 argument for a full parse. HTML support only scans simple inline script
 bodies. This syntax check does not resolve aliases or computed properties.
 Run `node calls.test.mjs` to compare both modes.
+
+## Empty database image
+
+Run `node image.mjs` in a clean working directory with Node 26.15.1 and
+the locked dependencies. It builds an empty PGlite 0.5.8 database in memory,
+compresses its data directory with Brotli and checks twelve independent
+restores. The CI artifact contains only `empty.tar.br` and expires after one day.
+Builds are not byte-reproducible. Check the exact run, version, lengths and
+both SHA-256 digests before using a trusted image in an isolated test.
+Never load arbitrary archives. Do not use for durable databases or tests
+that need distinct cluster identities, real initialization or credentials.

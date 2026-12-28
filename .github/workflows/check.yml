@@ -35,3 +35,12 @@ jobs:
         run: node empty.test.mjs
       - name: Compare direct call detection
         run: node calls.test.mjs
+      - name: Build and verify pristine PGlite image
+        run: node image.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: empty-pglite
+          path: empty.tar.br
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
