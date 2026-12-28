@@ -82,7 +82,9 @@ Run `node calls.test.mjs` to compare both modes.
 Run `node image.mjs` in a clean working directory with Node 26.15.1 and
 the locked dependencies. It builds an empty PGlite 0.5.8 database in memory,
 compresses its data directory with Brotli and checks twelve independent
-restores. The CI artifact contains only `empty.tar.br` and expires after one day.
+restores. The cluster uses a fixed UTC+03:00 offset (`Etc/GMT-3`) for both time zones.
+Use a cold start when that differs from your environment. The CI artifact
+contains `empty.tar.br` and the PostgreSQL notice and expires after one day.
 Builds are not byte-reproducible. Check the exact run, version, lengths and
 both SHA-256 digests before using a trusted image in an isolated test.
 Never load arbitrary archives. Do not use for durable databases or tests

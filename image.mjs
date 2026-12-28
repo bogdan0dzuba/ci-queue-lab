@@ -5,8 +5,10 @@ import { brotliCompressSync, brotliDecompressSync, constants } from 'node:zlib';
 import { PGlite } from '@electric-sql/pglite';
 
 // No input database, filesystem mount, extensions, credentials or application SQL.
+process.env.TZ = 'Etc/GMT-3'; // UTC+03:00, fixed offset (IANA sign convention)
+assert.equal(new Date().getTimezoneOffset(), -180);
 const catalog = async db => (await db.query(`
-  select current_database(), current_user, current_setting('server_version') as version,
+  select current_setting('TimeZone') as zone, current_setting('log_timezone') as log_zone, current_database(), current_user, current_setting('server_version') as version,
          current_setting('server_encoding') as encoding,
          (select array_agg(nspname order by nspname) from pg_namespace) as namespaces,
          (select array_agg(rolname order by rolname) from pg_roles) as roles,
@@ -21,6 +23,8 @@ try {
   raw = Buffer.from(await (await source.dumpDataDir('none')).arrayBuffer());
   baseline = await catalog(source);
   assert.equal(baseline[0].objects, 0);
+  assert.equal(baseline[0].zone, 'Etc/GMT-3');
+  assert.equal(baseline[0].log_zone, 'Etc/GMT-3');
 } finally {
   await source.close();
 }
