@@ -1,0 +1,45 @@
+# CI Queue Lab
+
+Estimate how many identical workers a build graph can use. Python 3.10+
+and the standard library are enough. The simulator reads local JSON and
+never executes jobs or contacts a CI provider.
+
+```sh
+python3 queue_lab.py example.json --workers 1
+python3 queue_lab.py example.json --workers 2
+python3 queue_lab.py example.json --workers 3
+```
+
+The example finishes in 25, 17 and 17 seconds respectively. The third
+worker removes three seconds of waiting but cannot shorten the chain
+from compile through test to package.
+
+Each job has a positive integer duration in `seconds` and an optional
+`needs` list of unique prerequisite names. All roots arrive at time zero.
+The oldest ready job takes the lowest free worker number. JSON input order
+breaks simultaneous ties. Jobs run to completion. The model excludes
+startup, retries, resource contention and transfer costs.
+
+Output times are in seconds. Each job's `wait` starts once all prerequisites
+finish. `total_wait` sums those delays across jobs and can exceed wall time.
+`elapsed` measures time to the last finish. Invalid graphs exit with an error.
+Keep private inputs local.
+
+## Verification
+
+Run from the repository root.
+
+```sh
+python3 -B -m unittest -v
+python3 -B compare.py 5
+```
+
+On main pushes CI runs the tests, example and `python3 -B compare.py 6`.
+The last command checks all 32,768 edge subsets for six vertices in a fixed
+topological order, two duration patterns and three worker counts against
+a second-by-second simulator. It compares assignments, start and finish
+times, individual and aggregate waits and elapsed time.
+
+## License
+
+MIT

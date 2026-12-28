@@ -1,0 +1,7 @@
+{
+  "compile": {"seconds": 8},
+  "docs": {"seconds": 3},
+  "lint": {"seconds": 5},
+  "test": {"seconds": 7, "needs": ["compile"]},
+  "package": {"seconds": 2, "needs": ["lint", "test"]}
+}
