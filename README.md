@@ -86,12 +86,27 @@ restores. By default both time zones use UTC+03:00 (`Etc/GMT-3`). Run
 `node image.mjs 0` for UTC (`Etc/GMT0`). The corresponding CI artifacts are
 `empty-pglite` and `empty-pglite-utc`. Each has its own isolated runner.
 Use a cold start when that differs from your environment. The CI artifact
-contains `empty.tar.br` and the PostgreSQL notice and expires after one day.
+contains `empty.tar.br`, `layout.json` and the PostgreSQL notice and expires after one day.
 Image bytes vary per build. Require every job of the reviewed run to pass,
 including the other image build. Verify the commit, version, lengths and
 both SHA-256 digests before using a trusted image in an isolated test.
 Never load arbitrary archives. Do not use for durable databases or tests
 that need distinct cluster identities, real initialization or credentials.
+
+### Indexed restores
+
+The image job compiles the directories, file offsets and sizes of its own
+empty database. Run `node layout.test.mjs 3` after `node image.mjs 3` (or
+use 0 for both). CI compares the catalog and cluster identity with a normal
+restore and exercises six pairs of concurrent, isolated databases per zone.
+A new filesystem gets a private copy of the immutable image on every use.
+
+Verify the image and layout digests against a trusted build before calling
+`const fresh = indexedFilesystems(image, layoutText)` from `indexed.ts`.
+Here `image` is a Blob of the uncompressed data directory. Use
+`await PGlite.create({fs: fresh()})` for each database. The layout excludes
+timestamps and file contents, so its digest alone cannot authenticate an
+image. This helper supports only these pristine in-memory test images.
 
 ## Compare waits at similar load
 

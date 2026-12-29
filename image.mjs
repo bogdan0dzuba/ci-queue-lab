@@ -1,3 +1,4 @@
+import { compileLayout } from './layout.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
@@ -50,6 +51,7 @@ for (let i = 0; i < 12; i++) {
 }
 const digest = data => createHash('sha256').update(data).digest('hex');
 assert.equal(digest(new Uint8Array(await image.arrayBuffer())), digest(raw));
+await writeFile('layout.json', compileLayout(raw), {flag: 'wx'});
 await writeFile('empty.tar.br', packed, {flag: 'wx'});
 console.log('verified 12 restores', JSON.stringify({
   zone, bytes: packed.length, sha256: digest(packed), rawBytes: raw.length, rawSha256: digest(raw)

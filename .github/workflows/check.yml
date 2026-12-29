@@ -118,12 +118,15 @@ jobs:
       - name: Build and verify pristine PGlite image
         env:
           OFFSET: ${{ matrix.offset }}
-        run: node image.mjs "$OFFSET"
+        run: |
+          node image.mjs "$OFFSET"
+          node layout.test.mjs "$OFFSET"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.artifact }}
           path: |
             empty.tar.br
+            layout.json
             POSTGRES-COPYRIGHT
           if-no-files-found: error
           retention-days: 1

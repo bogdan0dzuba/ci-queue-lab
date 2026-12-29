@@ -2,3 +2,4 @@ node_modules/
 dist/
 /empty.tar.br
 /reference.json.br
+/layout.json
